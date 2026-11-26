@@ -1,7 +1,7 @@
 # Week 1 實作指南：Linux 系統入門與終端機核心指令
 
-> **本週目標**：擺脫滑鼠與圖形介面，在電腦上搭建純 Linux 環境，熟悉純指令操作檔案、目錄與權限管理，建立終端機肌肉記憶。  
-> **預計投入時間**：每日 2～3 小時（共 14～18 小時）。  
+> **本週目標**：擺脫滑鼠與圖形介面，在電腦上搭建純 Linux 環境，熟悉純指令操作檔案、目錄與權限管理，建立終端機肌肉記憶。
+> **預計投入時間**：每日 2～3 小時（共 14～18 小時）。
 > **通關標準**：不使用滑鼠，純靠指令完成建立目錄結構、檔案移動、搜尋、編輯及權限修改。
 
 ---
@@ -9,17 +9,19 @@
 ## 🛠️ 任務一：環境安裝（VirtualBox + Ubuntu 虛擬機）
 
 ### 1. 下載必要軟體（皆為免費開源）
+
 1. **虛擬機軟體**：下載並安裝 [Oracle VM VirtualBox](https://www.virtualbox.org/)。
 2. **Linux 映像檔 (ISO)**：下載 [Ubuntu 24.04 LTS 或 22.04 LTS Desktop/Server](https://ubuntu.com/download/desktop)。
    - *新手建議*：可先裝 **Ubuntu Desktop**（有圖形桌面做心理安全感，但實作時請直接開內建的 `Terminal` 終端機）；若想一步到位挑戰雲端實際環境，可選純文字的 **Ubuntu Server**。
 
 ### 2. VirtualBox 建立虛擬機避坑重點
-* **記憶體 (RAM)**：建議分配 2048 MB (2GB) ～ 4096 MB (4GB)（若本機記憶體有 16GB，給 4GB 會很順暢）。
-* **處理器 (CPU)**：建議給 2 個核心 (2 vCPU)。
-* **虛擬硬碟**：建議至少 25GB 動態分配。
-* **網路設定（重要）**：
-  * 預設為 `NAT`，虛擬機可直接上網。
-  * 若後續想從本機 Windows 用 PowerShell / MobaXterm 直接 `ssh` 進虛擬機，可將網路改為「**橋接介面卡 (Bridged Adapter)**」或在 NAT 介面設定「連接埠轉送 (Port Forwarding: Host 2222 -> Guest 22)」。
+
+- **記憶體 (RAM)**：建議分配 2048 MB (2GB) ～ 4096 MB (4GB)（若本機記憶體有 16GB，給 4GB 會很順暢）。
+- **處理器 (CPU)**：建議給 2 個核心 (2 vCPU)。
+- **虛擬硬碟**：建議至少 25GB 動態分配。
+- **網路設定（重要）**：
+  - 預設為 `NAT`，虛擬機可直接上網。
+  - 若後續想從本機 Windows 用 PowerShell / MobaXterm 直接 `ssh` 進虛擬機，可將網路改為「**橋接介面卡 (Bridged Adapter)**」或在 NAT 介面設定「連接埠轉送 (Port Forwarding: Host 2222 -> Guest 22)」。
 
 ---
 
@@ -28,9 +30,12 @@
 在 Linux 中，不用記住所有指令，掌握以下「雲端維運最高頻率使用」的 20% 核心指令即可：
 
 ### 1. 目錄與路徑導航
+
 ```bash
 pwd              # 顯示當前所在路徑 (Print Working Directory)
+#(list -long format all)
 ls -la           # 列出目前目錄下所有檔案（包含隱藏檔 . 開頭，並顯示詳細權限大小）
+#change directory
 cd /path/to/dir  # 切換至指定目錄
 cd ~             # 回到使用者家目錄 (/home/username)
 cd ..            # 回到上一層目錄
@@ -38,6 +43,7 @@ cd -             # 回到上一次所在的目錄
 ```
 
 ### 2. 檔案與目錄操作
+
 ```bash
 mkdir -p project/app/src  # 建立巢狀目錄（-p 會自動建立不存在的父資料夾）
 touch app.py              # 建立空檔案或更新檔案時間戳
@@ -49,6 +55,7 @@ rm -r temp_folder/        # 刪除目錄（謹慎使用 -rf，切勿 rm -rf /）
 ```
 
 ### 3. 檔案內容檢視與文字編輯
+
 ```bash
 cat config.ini            # 輸出檔案全文
 less log.txt              # 分頁瀏覽大檔案（按 q 退出，按 / 搜尋）
@@ -58,7 +65,26 @@ tail -f access.log        # 【維運必備】即時動態追蹤日誌檔更新�
 nano my_note.txt          # 新手最友善的終端機文字編輯器（Ctrl + O 存檔，Ctrl + X 離開）
 ```
 
-### 4. 權限控管與身分切換（重要考點與實戰核心）
+### 4. 文字搜尋與過濾：grep（終端機裡的 Ctrl + F，維運必備）
+
+`grep`（全名 Global Regular Expression Print）是 Linux 中最常使用的**文字關鍵字搜尋與過濾工具**。它的運作方式是：逐行讀取文字，只要該行「包含指定的字串」，就會把整行印出來。在雲端維運查日誌（Log）或快速定位設定檔參數時非常重要：
+
+```bash
+# 基本用法：grep "關鍵字" 檔案路徑
+grep "PORT" server.conf       # 搜尋 server.conf 內包含 PORT 的行
+
+# 常用好用參數
+grep -i "error" app.log       # -i (ignore-case) 忽略大小寫（Error, ERROR 都找得到）
+grep -n "fail" auth.log       # -n (line-number) 同時顯示該關鍵字在檔案的第幾行
+grep -v "#" config.ini        # -v (invert-match) 反向篩選，排除包含 # 的行（快速過濾註解）
+grep -r "TODO" ./src/         # -r (recursive) 遞迴搜尋整個資料夾底下的所有檔案
+
+# 搭配管線符號 | (Pipe) 組合技
+cat /var/log/syslog | grep "systemd"  # 把前面輸出的結果交給 grep 進行過濾
+```
+
+### 5. 權限控管與身分切換（重要考點與實戰核心）
+
 Linux 權限分為三組：`User (u)`、`Group (g)`、`Others (o)`，每組有 `r (讀=4)`、`w (寫=2)`、`x (執行=1)`。
 
 ```bash
@@ -73,7 +99,8 @@ chmod +x script.sh        # 為檔案加入執行權限
 sudo chown ubuntu:ubuntu app.py    # 將擁有者與群組改為 ubuntu
 ```
 
-### 5. 系統狀態與查詢指令
+### 6. 系統狀態與查詢指令
+
 ```bash
 whoami                    # 目前登入的使用者身分
 ip addr 或 ifconfig       # 查看網卡與 IP 位址（找出自己是 192.168.x.x 還是 10.0.x.x）
@@ -94,11 +121,13 @@ top 或 htop               # 觀察目前 CPU 與程序 (Process) 負載（按 q
 2. **檔案產生與編輯**：
    - 在 `web/conf` 內建立一個名為 `server.conf` 的檔案。
    - 使用 `nano` 寫入以下內容並存檔：
+
      ```ini
      PORT=80
      ENVIRONMENT=Development
      STATUS=Active
      ```
+
 3. **文字過濾與備份**：
    - 複製 `server.conf` 為 `server.conf.bak`。
    - 使用 `grep "PORT"` 指令快速找出 `server.conf` 中包含 PORT 的那一列。
@@ -113,5 +142,6 @@ top 或 htop               # 觀察目前 CPU 與程序 (Process) 負載（按 q
 ---
 
 ## 📚 推薦輔助教材
-* [鳥哥的 Linux 私房菜（基礎篇）](http://linux.vbird.org/)：第 5、6 章（Linux 的檔案權限與目錄配置）。
-* [Linux Journey](https://linuxjourney.com/)：Grasshopper（新手）與 Journeyman（旅程）單元。
+
+- [鳥哥的 Linux 私房菜（基礎篇）](http://linux.vbird.org/)：第 5、6 章（Linux 的檔案權限與目錄配置）。
+- [Linux Journey](https://linuxjourney.com/)：Grasshopper（新手）與 Journeyman（旅程）單元。
