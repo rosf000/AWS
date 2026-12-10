@@ -65,6 +65,21 @@ tail -f access.log        # 【維運必備】即時動態追蹤日誌檔更新�
 nano my_note.txt          # 新手最友善的終端機文字編輯器（Ctrl + O 存檔，Ctrl + X 離開）
 ```
 
+> **💡 `nano` 存檔與離開完整步驟（新手必看）**  
+> 畫面最下方的 `^` 符號代表 **`Ctrl` 鍵**（例如 `^O` = `Ctrl + O`）。進入 `nano` 後可直接打字與用方向鍵移動游標：
+>
+> - **做法 A（先存檔再離開，最推薦）**：
+>   1. 按 **`Ctrl + O`**（Write Out 寫入檔案）。
+>   2. 畫面下方會顯示 `File Name to Write: my_note.txt`，直接按 **`Enter`** 確認檔名，看到 `[ Wrote X lines ]` 即存檔成功。
+>   3. 按 **`Ctrl + X`** 退出編輯器。
+> - **做法 B（直接離開時順便存檔）**：
+>   1. 按 **`Ctrl + X`**。
+>   2. 若有修改內容，下方會詢問 `Save modified buffer?`：
+>      - 按 **`Y`**（要存檔）$\rightarrow$ 再按 **`Enter`** 確認檔名即完成存檔並離開。
+>      - 按 **`N`**（不存檔，直接放棄修改並離開）。
+>      - 按 **`Ctrl + C`**（取消離開，留在畫面繼續編輯）。
+> - **常見卡關提醒**：若編輯系統檔時沒有加 `sudo`，存檔會出現紅色錯誤 `Permission denied`。此時先按 `Ctrl + X` $\rightarrow$ `N` 放棄，改用 `sudo nano 檔案路徑` 重新開啟即可。
+
 ### 4. 文字搜尋與過濾：grep（終端機裡的 Ctrl + F，維運必備）
 
 `grep`（全名 Global Regular Expression Print）是 Linux 中最常使用的**文字關鍵字搜尋與過濾工具**。它的運作方式是：逐行讀取文字，只要該行「包含指定的字串」，就會把整行印出來。在雲端維運查日誌（Log）或快速定位設定檔參數時非常重要：
