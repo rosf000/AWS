@@ -159,4 +159,9 @@ top 或 htop               # 觀察目前 CPU 與程序 (Process) 負載（按 q
 ## 📚 推薦輔助教材
 
 - [鳥哥的 Linux 私房菜（基礎篇）](http://linux.vbird.org/)：第 5、6 章（Linux 的檔案權限與目錄配置）。
+  - > **💡 發行版差異提醒（Ubuntu vs. Rocky Linux 9）**：鳥哥新版以 **Rocky Linux 9（Red Hat 體系）** 示範，而本週建議安裝的 **Ubuntu（Debian 體系）** 在 **Week 1～2 的核心內容上約 90% 完全通用**（檔案系統、權限 `chmod/chown`、基礎指令、`grep`、`systemctl` 皆相同）。閱讀鳥哥時只需留意以下 4 個差異：
+    > 1. **安裝軟體指令**：Rocky 用 `dnf`（或 `yum`），Ubuntu 用 `apt`（如 `sudo apt install nginx`）。
+    > 2. **防火牆工具**：Rocky 預設用 `firewalld`，Ubuntu 預設用 `ufw`。
+    > 3. **權限切換習慣**：鳥哥常用 `su -` 切為 `root`，Ubuntu 預設不開 root 密碼，建議一律在指令前加 `sudo`。
+    > 4. **與 AWS 的關聯**：AWS 官方的 **Amazon Linux 2023** 屬於 Red Hat 體系（同樣用 `dnf`），因此看鳥哥學到的操作概念未來在 EC2 上反而可直接沿用！
 - [Linux Journey](https://linuxjourney.com/)：Grasshopper（新手）與 Journeyman（旅程）單元。
