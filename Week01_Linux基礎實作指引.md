@@ -158,7 +158,8 @@ top 或 htop               # 觀察目前 CPU 與程序 (Process) 負載（按 q
 
 ## 📚 推薦輔助教材
 
-- [鳥哥的 Linux 私房菜（基礎篇）](http://linux.vbird.org/)：第 5、6 章（Linux 的檔案權限與目錄配置）。
+- 📖 **[鳥哥Linux基礎精華懶人包.md](file:///d:/Jay/vscode/AWS/鳥哥Linux基礎精華懶人包.md)**（**強烈建議先看這份！**已幫你過濾掉 80% 過時硬體細節，只留雲端維運最常用的 20% 核心觀念）
+- [鳥哥的 Linux 私房菜（基礎篇）](http://linux.vbird.org/)：第 5、6 章（Linux 的檔案權限與目錄配置，**當作字典查閱即可**）。
   - > **💡 發行版差異提醒（Ubuntu vs. Rocky Linux 9）**：鳥哥新版以 **Rocky Linux 9（Red Hat 體系）** 示範，而本週建議安裝的 **Ubuntu（Debian 體系）** 在 **Week 1～2 的核心內容上約 90% 完全通用**（檔案系統、權限 `chmod/chown`、基礎指令、`grep`、`systemctl` 皆相同）。閱讀鳥哥時只需留意以下 4 個差異：
     > 1. **安裝軟體指令**：Rocky 用 `dnf`（或 `yum`），Ubuntu 用 `apt`（如 `sudo apt install nginx`）。
     > 2. **防火牆工具**：Rocky 預設用 `firewalld`，Ubuntu 預設用 `ufw`。
