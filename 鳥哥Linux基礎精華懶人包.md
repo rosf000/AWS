@@ -138,7 +138,116 @@ tar -xzvf web_backup.tar.gz
 
 ---
 
-## 6. 什麼時候才需要回頭翻鳥哥原書？
+## 6. 手把手實作演練（跟著敲一遍才算學會）
+
+> **操作環境**：打開你的 Ubuntu 終端機，依序把下面 5 個 Lab 敲過一遍，觀察每一行指令的輸出結果。
+
+### 🔹 Lab 1：逛一圈系統核心目錄（熟悉路徑與相對切換）
+```bash
+# 1. 先回到自己的家目錄並建立今天的練習區
+cd ~
+mkdir -p vbird_lab
+cd vbird_lab
+pwd                    # 確認目前在 /home/你的帳號/vbird_lab
+
+# 2. 去設定檔大本營 /etc 看看（只看不改）
+ls /etc | head -n 10   # 只看 /etc 前 10 個項目
+
+# 3. 去日誌倉庫 /var/log 看看真實系統紀錄
+ls -lh /var/log | head -n 10
+
+# 4. 用「-」一鍵瞬移回剛才的 vbird_lab（其實剛才沒 cd 進去，但試試看 cd /etc 再 cd -）
+cd /etc
+cd -                   # 會立刻彈回 ~/vbird_lab
+```
+
+---
+
+### 🔹 Lab 2：親眼見證「檔案權限」與「目錄沒有 x 的陷阱」
+這個實驗會讓你**永遠記住 `Permission denied` 是怎麼來的**：
+
+```bash
+# 【部分 A：檔案權限測試】
+echo "AWS_SECRET_KEY=12345" > secret.txt
+ls -l secret.txt       # 預設通常是 -rw-r--r-- (644)
+
+chmod 000 secret.txt   # 把所有人的讀寫執行權限全拔掉
+cat secret.txt         # 預期結果：出現 Permission denied（沒權限讀！）
+
+chmod 600 secret.txt   # 改回「只有自己能讀寫」（AWS .pem 金鑰標準做法）
+cat secret.txt         # 預期結果：順利印出 AWS_SECRET_KEY=12345
+
+# 【部分 B：目錄沒有 x 權限的經典陷阱】
+mkdir lock_dir
+touch lock_dir/inside.txt
+
+chmod 400 lock_dir     # 只給「讀 (r=4)」，不給「執行 (x=1)」
+ls lock_dir            # 預期結果：看得到檔名 inside.txt（但權限顯示 ???）
+cd lock_dir            # 預期結果：出現 Permission denied！沒有 x 連進去都不行！
+
+chmod 755 lock_dir     # 恢復正常權限
+cd lock_dir && cd ..   # 預期結果：順利進出
+```
+
+---
+
+### 🔹 Lab 3：重導向 `>` / `>>` 與管線 `|` 組合技（日誌分析實戰）
+```bash
+# 1. 用 > 建立新檔案，再用 >> 追加多行模擬系統日誌
+echo "# Server Log Start" > app.log
+echo "INFO: Service started" >> app.log
+echo "ERROR: Database timeout" >> app.log
+echo "# End of morning" >> app.log
+echo "ERROR: Disk 90% full" >> app.log
+
+# 2. 用管線 | 過濾出真正需要的資訊
+cat app.log | grep -v "#"              # 濾掉 # 開頭的註解行
+cat app.log | grep -i "error"          # 只抓出錯誤行
+cat app.log | grep -i "error" | wc -l  # wc -l 會計算行數 -> 預期印出 2
+```
+
+---
+
+### 🔹 Lab 4：製造一個背景程序並用 `kill` 親手終止它
+```bash
+# 1. 讓系統在背景執行一個「睡覺 300 秒」的無害測試程序（& 代表丟到背景）
+sleep 300 &
+
+# 2. 用 ps + grep 找出這個程序的 PID（第二欄數字）
+ps aux | grep sleep
+
+# 3. 記下剛剛查到的 PID（假設是 4521），強制結束它（請把 4521 換成你的數字）
+kill -9 4521
+
+# 4. 再次確認程序已經消失
+ps aux | grep sleep    # 只會看到 grep 自己那一行，sleep 已經被清掉了
+```
+
+---
+
+### 🔹 Lab 5：用 `tar` 打包備份、故意刪除再救回來
+```bash
+# 1. 確認目前在 ~/vbird_lab，把裡面所有東西打包成 backup.tar.gz
+cd ~/vbird_lab
+tar -czvf ../backup.tar.gz .
+
+# 2. 回到上一層，故意把整個 vbird_lab 刪掉（模擬誤刪資料夾）
+cd ~
+rm -rf vbird_lab
+ls -d vbird_lab        # 預期結果：No such file or directory（真的沒了）
+
+# 3. 用備份檔把資料完整救回來！
+mkdir vbird_lab
+tar -xzvf backup.tar.gz -C vbird_lab/
+ls -la vbird_lab       # 預期結果：secret.txt、app.log、lock_dir 全部回來了！
+
+# 4. 練習結束，清理暫存檔（可選）
+rm -rf ~/vbird_lab ~/backup.tar.gz
+```
+
+---
+
+## 7. 什麼時候才需要回頭翻鳥哥原書？
 當你遇到以下進階需求時，再把鳥哥當字典查即可：
 1. 想要幫伺服器加掛第二顆硬碟、格式化與掛載（第 7 章：`fdisk`、`mkfs`、`mount`）。
 2. 想要寫複雜的 Bash 自動化排程腳本（第 12 章 Shell Scripts、第 15 章 `crontab` 排程）。
